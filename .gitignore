@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+/.agents/
+/.aws/
+/.codex/
+/.codex-attachments/
+/attachments/
+/library-files/
+/scratch/
+/shared/
+*.apk
+*.jks
+*.keystore

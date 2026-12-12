@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+  <path d="M0 0h160q0 0 0 0v100q0 0 -0 0h-160q-0 0 -0 -0v-100q0 -0 0 -0Z" fill="#0D0F14"/>
+  <path d="M36 50a44 44 0 1 0 88 0a44 44 0 1 0 -88 0Z" fill="#13161D"/>
+  <path d="M19 50a61 61 0 1 0 122 0a61 61 0 1 0 -122 0Z" fill="none" stroke="#1B202A" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 23L25.31 26.69L29 28L25.31 29.31L24 33L22.69 29.31L19 28L22.69 26.69Z" fill="#D4AF37"/>
+  <path d="M135 70L136.05 72.95L139 74L136.05 75.05L135 78L133.95 75.05L131 74L133.95 72.95Z" fill="#F8FAFC"/>
+  <path d="M29.5 77a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z" fill="#F8FAFC"/>
+  <path d="M129.5 21a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z" fill="#D4AF37"/>
+  <path d="M43 50a37 37 0 1 0 74 0a37 37 0 1 0 -74 0Z" fill="#0D0F14"/>
+  <path d="M113 50L110.49 62.63L80 50Z" fill="#F8FAFC"/>
+  <path d="M110.49 62.63L103.33 73.33L80 50Z" fill="#D4AF37"/>
+  <path d="M103.33 73.33L92.63 80.49L80 50Z" fill="#F8FAFC"/>
+  <path d="M92.63 80.49L80 83L80 50Z" fill="#D4AF37"/>
+  <path d="M80 83L67.37 80.49L80 50Z" fill="#F8FAFC"/>
+  <path d="M67.37 80.49L56.67 73.33L80 50Z" fill="#D4AF37"/>
+  <path d="M56.67 73.33L49.51 62.63L80 50Z" fill="#F8FAFC"/>
+  <path d="M49.51 62.63L47 50L80 50Z" fill="#D4AF37"/>
+  <path d="M47 50L49.51 37.37L80 50Z" fill="#F8FAFC"/>
+  <path d="M49.51 37.37L56.67 26.67L80 50Z" fill="#D4AF37"/>
+  <path d="M56.67 26.67L67.37 19.51L80 50Z" fill="#F8FAFC"/>
+  <path d="M67.37 19.51L80 17L80 50Z" fill="#D4AF37"/>
+  <path d="M80 17L92.63 19.51L80 50Z" fill="#F8FAFC"/>
+  <path d="M92.63 19.51L103.33 26.67L80 50Z" fill="#D4AF37"/>
+  <path d="M103.33 26.67L110.49 37.37L80 50Z" fill="#F8FAFC"/>
+  <path d="M110.49 37.37L113 50L80 50Z" fill="#D4AF37"/>
+  <path d="M59 50a21 21 0 1 0 42 0a21 21 0 1 0 -42 0Z" fill="#0D0F14"/>
+  <path d="M64 50a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M80 38L83.14 46.86L92 50L83.14 53.14L80 62L76.86 53.14L68 50L76.86 46.86Z" fill="#F8FAFC"/>
+  <path d="M72 7H88L80 24Z" fill="#E8C76A" stroke="#0D0F14" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
