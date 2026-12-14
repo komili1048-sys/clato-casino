@@ -73,7 +73,7 @@ class PersonalTest {
         val revived = Personal(save)
         assertEquals(listOf(10, 11, 12), revived.state.loans.map { it.rate })
         val original = save.snapshot
-        assertEquals(listOf("1210", "1110", "1120"), revived.state.loans.map { it.accrued(120_000).due().toString() })
+        assertEquals(listOf("1210", "1222", "1244"), revived.state.loans.map { it.accrued(120_000).due().toString() })
         assertEquals(listOf("1210", "1233", "1255"), revived.state.loans.map { it.accrued(121_000).due().toString() })
         assertEquals(original, save.snapshot)
         revived.repay(1, "100", 122_000)

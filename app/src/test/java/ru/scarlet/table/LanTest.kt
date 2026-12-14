@@ -24,8 +24,8 @@ class LanTest {
         RoomServer(host, port = 0, discoveryPort = null).use { server ->
             val client = RoomClient("127.0.0.1", server.port)
             assertNotNull(client.call(Request("join-v3", "Старая версия", token())).error)
-            assertEquals("Для этой комнаты нужна версия 4.0 или новее",
-                client.call(Request("join-v7", "Предыдущая версия", token())).error)
+            assertEquals("Для этой комнаты нужна версия 4.2 или новее",
+                client.call(Request("join-v8", "Предыдущая версия", token())).error)
             assertNotNull(client.call(Request(JOIN_ROOM, "Гость", guest)).view)
             val borrow = Request("credit", token = guest, sequence = 1, credit = CreditAction("250000"))
             assertNotNull(client.call(borrow).error)
@@ -131,7 +131,7 @@ class LanTest {
                 udp.receive(DatagramPacket(ByteArray(64), 64))
                 val retry = DatagramPacket(ByteArray(64), 64)
                 udp.receive(retry)
-                assertEquals("SCARLET-TABLE/8", retry.data.decodeToString(endIndex = retry.length))
+                assertEquals("SCARLET-TABLE/9", retry.data.decodeToString(endIndex = retry.length))
                 val payload = Json.encodeToString(RoomListing.serializer(), room).encodeToByteArray()
                 repeat(2) { udp.send(DatagramPacket(payload, payload.size, retry.address, retry.port)) }
             }

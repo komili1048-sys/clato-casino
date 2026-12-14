@@ -650,7 +650,7 @@ private fun Credits(
     BalanceHero(balance, balanceLabel)
     PanelBox {
         Section("Взять кредит")
-        Text("До ${limit.prettyChips()} фишек за один кредит. Проценты начисляются за полные минуты и не превышают сумму кредита.", color = Muted)
+        Text("До ${limit.prettyChips()} фишек за один кредит. Каждые 5 секунд начисляется 1/12 минутной ставки. Сумма процентов не превысит сумму кредита.", color = Muted)
         Text("Свободных слотов · $freeSlots из $CREDIT_SLOTS", color = Gold)
         Input(amount, { amount = it }, "Сумма кредита", enabled = canBorrow)
         CreditAmounts(amount, canBorrow) { amount = it }
@@ -692,7 +692,7 @@ private fun CreditSlot(
     idle: Boolean,
     pay: (String?, () -> Unit) -> Unit
 ) {
-    val elapsed = stored?.let { (now - it.accruedThrough).coerceAtLeast(0) / Loan.MINUTE }
+    val elapsed = stored?.let { (now - it.accruedThrough).coerceAtLeast(0) / Loan.STEP }
     var estimate by remember(stored) { mutableStateOf<Pair<Loan, String>?>(null) }
     LaunchedEffect(stored, elapsed) {
         if (stored != null) {

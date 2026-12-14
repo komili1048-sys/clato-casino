@@ -393,7 +393,7 @@ class TableModel(application: Application) : AndroidViewModel(application) {
                 if (view == null) {
                     error = when (reply.error) {
                         "Место игрока в этой комнате не найдено", "Неизвестное действие комнаты" ->
-                            "Для LAN обновите приложение до версии 4.0 на обоих устройствах"
+                            "Для LAN обновите приложение до версии 4.2 на обоих устройствах"
                         else -> reply.error ?: "Не удалось присоединиться"
                     }
                     return@launch

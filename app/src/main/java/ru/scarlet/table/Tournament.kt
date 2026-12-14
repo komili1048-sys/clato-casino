@@ -120,8 +120,8 @@ class Tournament(
     fun handle(request: Request): Reply {
         val now = clock()
         advance(now)
-        if (request.op in listOf("join", "join-v2", "join-v3", "join-v4", "join-v5", "join-v6", "join-v7")) {
-            return Reply(error = "Для этой комнаты нужна версия 4.0 или новее")
+        if (request.op in listOf("join", "join-v2", "join-v3", "join-v4", "join-v5", "join-v6", "join-v7", "join-v8")) {
+            return Reply(error = "Для этой комнаты нужна версия 4.2 или новее")
         }
         if (request.op == JOIN_ROOM) {
             if (request.token in members) return Reply(snapshot(request.token, now))

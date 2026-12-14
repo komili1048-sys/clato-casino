@@ -23,8 +23,8 @@ import kotlin.concurrent.thread
 
 const val TABLE_PORT = 47361
 const val DISCOVERY_PORT = 47362
-internal const val JOIN_ROOM = "join-v8"
-private const val DISCOVERY = "SCARLET-TABLE/8"
+internal const val JOIN_ROOM = "join-v9"
+private const val DISCOVERY = "SCARLET-TABLE/9"
 private const val MAX_FRAME = 2 * 1024 * 1024
 
 @Serializable

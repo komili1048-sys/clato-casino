@@ -14,8 +14,10 @@ data class Loan(val slot: Int, val principal: String, val accruedThrough: Long, 
 
     fun accrued(now: Long): Loan {
         if (now <= accruedThrough || capped) return this
-        val minutes = (now - accruedThrough) / MINUTE
-        if (minutes == 0L) return this
+        val steps = (now - accruedThrough) / STEP
+        if (steps == 0L) return this
+        val minutes = steps / STEPS_PER_MINUTE
+        val extraSteps = steps % STEPS_PER_MINUTE
         val debt = principal.toBigDecimal()
         val limit = limit()
         // Even the slowest rate multiplies the debt by more than ten every 25 minutes.
@@ -23,19 +25,31 @@ data class Loan(val slot: Int, val principal: String, val accruedThrough: Long, 
         val digits = limit.precision() - limit.scale() - debt.precision() + debt.scale() + 1
         val updated = if (minutes >= 25L * digits) limit else {
             val factor = BigDecimal.valueOf(100L + rate, 2).stripTrailingZeros()
-            (debt * factor.pow(minutes.toInt())).min(limit)
+            // Project from the last payment. Compound whole minutes, then prorate
+            // the remaining five-second periods without rounding each one to chips.
+            val base = debt * factor.pow(minutes.toInt())
+            if (extraSteps == 0L || base >= limit) base.min(limit) else {
+                val interest = (base * BigDecimal.valueOf(rate * extraSteps))
+                    .divide(BigDecimal.valueOf(100 * STEPS_PER_MINUTE), 18, RoundingMode.HALF_EVEN)
+                (base + interest).min(limit)
+            }
         }
         return copy(principal = updated.stripTrailingZeros().toPlainString(),
-            accruedThrough = accruedThrough + minutes * MINUTE, ceiling = limit.toPlainString())
+            accruedThrough = accruedThrough + steps * STEP, ceiling = limit.toPlainString())
     }
     // Legacy saves contain only the outstanding principal.
     fun limit(): BigDecimal = ceiling?.toBigDecimal() ?: principal.toBigDecimal() * BigDecimal(2)
     val capped get() = ceiling != null && principal.toBigDecimal() >= limit()
     fun due() = principal.toBigDecimal().setScale(0, RoundingMode.CEILING).toBigInteger()
-    fun secondsLeft(now: Long) = ((accruedThrough + MINUTE - now + 999) / 1000).coerceIn(1, 60)
+    fun secondsLeft(now: Long): Long {
+        val elapsed = (now - accruedThrough).coerceAtLeast(0) % STEP
+        return (STEP - elapsed + 999) / 1000
+    }
 
     companion object {
         const val MINUTE = 60_000L
+        const val STEP = 5_000L
+        private const val STEPS_PER_MINUTE = MINUTE / STEP
         fun rateForSlot(slot: Int): Int = 10 + slot
     }
 }
