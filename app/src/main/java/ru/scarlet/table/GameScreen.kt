@@ -41,7 +41,6 @@ internal fun GameScreen(
     game: Game,
     wallet: Wallet,
     waitMessage: String?,
-    refill: ((String, () -> Unit) -> Unit)?,
     reconnect: (() -> Unit)?,
     now: () -> Long,
     play: (Move) -> Unit
@@ -99,7 +98,7 @@ internal fun GameScreen(
             controls.SaveableStateProvider(game) {
                 BetForm(
                     game, wallet.balance.bi(), frozen, outcome.takeUnless { game == Game.CRASH }, resultModifier, play,
-                    refill = refill, reconnect = reconnect,
+                    reconnect = reconnect,
                     header = {
                         GameHeader(game, wallet.balance, null, waitMessage) { rulesOpen = true }
                         if (game == Game.CRASH) {
@@ -169,7 +168,6 @@ private fun BetForm(
     outcome: Outcome?,
     modifier: Modifier,
     play: (Move) -> Unit,
-    refill: ((String, () -> Unit) -> Unit)?,
     reconnect: (() -> Unit)?,
     header: @Composable () -> Unit,
     viewResult: () -> Unit,
@@ -241,14 +239,6 @@ private fun BetForm(
     val canPlaceRoulette = amount != null && amount <= chipBudget
     val focus = LocalFocusManager.current
 
-    val minimum = units.toBigInteger() * minStake
-    val needsRefill = refill != null && balance < minimum
-    var refillOpen by rememberSaveable { mutableStateOf(false) }
-    if (refillOpen && refill != null) {
-        RefillDialog(frozen, { refillOpen = false }) { amount ->
-            refill(amount) { refillOpen = false }
-        }
-    }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -410,10 +400,6 @@ private fun BetForm(
         }
         when {
             reconnect != null -> Primary("Повторить подключение", onClick = reconnect)
-            needsRefill -> Primary("Пополнить баланс", !frozen) {
-                focus.clearFocus()
-                refillOpen = true
-            }
             game != Game.ROULETTE && amount != null && amount > maxPerUnit && maxPerUnit >= minStake ->
                 Primary("Снизить ставку до ${maxPerUnit.toString().prettyChips()}", !frozen) {
                     stake = maxPerUnit.toString()
@@ -473,27 +459,6 @@ private fun BetForm(
             }
         }
     }
-}
-
-@Composable
-private fun RefillDialog(frozen: Boolean, dismiss: () -> Unit, confirm: (String) -> Unit) {
-    var amount by rememberSaveable { mutableStateOf("1000") }
-    AlertDialog(
-        shape = Tile,
-        onDismissRequest = { if (!frozen) dismiss() },
-        title = { Text("Пополнить баланс") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Для новой ставки не хватает фишек. Пополнение виртуальное и бесплатное.", color = Muted)
-                Input(amount, { amount = it }, "Сколько добавить", enabled = !frozen)
-            }
-        },
-        confirmButton = { TextButton({ confirm(amount) }, enabled = !frozen && amount.chips() != null) {
-            Text("Пополнить")
-        } },
-        dismissButton = { TextButton(dismiss, enabled = !frozen) { Text("Отмена") } }
-    )
-
 }
 
 private val Game.startLabel: String get() = when (this) {

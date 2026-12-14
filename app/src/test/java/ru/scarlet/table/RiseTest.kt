@@ -20,7 +20,7 @@ class RiseTest {
         val personal = Personal(file, Games(FixedChance(0)))
         personal.startRise()
         assertEquals("100", personal.state.rise.wallet.balance)
-        personal.topUp("500")
+        val prize = personal.spinDaily().prize!!.amount
         personal.borrow("1000", 1000)
         assertEquals("100", personal.state.rise.wallet.balance)
         personal.playRise(Move(Game.SLOTS, amount = "20"), 1000)
@@ -30,7 +30,7 @@ class RiseTest {
         assertEquals("won", restored.state.rise.status)
         assertEquals(1, restored.state.rise.victories)
         assertEquals("22500", restored.state.rise.bestBalance)
-        assertEquals("2500", restored.state.wallet.balance)
+        assertEquals((2000 + prize).toString(), restored.state.wallet.balance)
         assertEquals(2L, restored.state.statistics.total.rounds)
         assertEquals(MissionProgress(), restored.state.missions)
         assertThrows(IllegalArgumentException::class.java) { restored.playRise(Move(Game.SLOTS, amount = "1"), 1000) }

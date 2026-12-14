@@ -44,17 +44,26 @@ class PersonalTest {
         } finally { dir.toFile().deleteRecursively() }
     }
 
-    @Test fun topUpRepeatedAndArbitraryPrecision() {
+    @Test fun dailyWheelSurvivesRestartClockRollbackAndOlderBackup() {
         val save = Memory()
-        val personal = Personal(save)
-        val amount = "1" + "0".repeat(100)
-        repeat(2) { personal.topUp(amount) }
-        val confirmed = (amount.bi() * "2".bi() + "1000".bi()).toString()
-        assertEquals(confirmed, personal.state.wallet.balance)
-        for (invalid in listOf("0", "-5", "1.5", "Serbia", "")) {
-            assertThrows(IllegalArgumentException::class.java) { personal.topUp(invalid) }
-        }
-        assertEquals(confirmed, Personal(save).state.wallet.balance)
+        var date = java.time.LocalDate.of(2026,12,14)
+        val p = Personal(save) { date }
+        val original = encodeBackup(p.state)
+        val first = p.spinDaily()
+        assertTrue(first.prize!!.amount in dailyPrizes)
+        assertEquals((1000 + first.prize.amount).toString(), first.wallet.balance)
+        assertEquals(0L, first.wallet.roundsPlayed)
+        assertTrue(first.history.isEmpty())
+        val reopened = Personal(save) { date }
+        assertThrows(IllegalArgumentException::class.java) { reopened.spinDaily() }
+        reopened.restore(original)
+        assertThrows(IllegalArgumentException::class.java) { reopened.spinDaily() }
+        date = date.minusDays(1)
+        assertThrows(IllegalArgumentException::class.java) { reopened.spinDaily() }
+        date = date.plusDays(2)
+        val next = reopened.spinDaily()
+        assertEquals((1000 + next.prize!!.amount).toString(), next.wallet.balance)
+        assertEquals(next, decodeBackup(encodeBackup(next)))
     }
 
     @Test fun creditsHaveIndependentClocksAndRates() {
@@ -122,7 +131,7 @@ class PersonalTest {
         save.failed = true
         assertThrows(IOException::class.java) { model.play(Move(Game.SLOTS, amount = "5"), 100) }
         assertThrows(IOException::class.java) { model.borrow("100", 100) }
-        assertThrows(IOException::class.java) { model.topUp("100") }
+        assertThrows(IOException::class.java) { model.spinDaily() }
         assertEquals(PersonalState(), model.state)
         assertNull(save.snapshot)
     }

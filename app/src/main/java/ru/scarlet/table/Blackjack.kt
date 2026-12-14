@@ -135,11 +135,11 @@ internal object Blackjack {
         }
         val detail = payouts.mapIndexed { index, paid ->
             val label = if (payouts.size == 1) "Ваша рука" else "Рука ${index + 1}"
-            "$label · ${totals[index]} очков · выплата $paid"
+            "$label · ${totals[index]} очков · выплата ${paid.toString().prettyChips()}"
         }.joinToString("\n") + insuranceResult(state.insuranceStake.bi(), zero)
         return BlackjackUpdate(wallet, round.copy(house = dealer, blackjack = state), detail, payouts.sumOf { it })
     }
 
     private fun insuranceResult(stake: BigInteger, paid: BigInteger): String =
-        if (stake > zero) "\nСтраховка $stake · выплата $paid" else ""
+        if (stake > zero) "\nСтраховка ${stake.toString().prettyChips()} · выплата ${paid.toString().prettyChips()}" else ""
 }

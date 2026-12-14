@@ -69,7 +69,7 @@ class MissionsTest {
         assertEquals(MissionProgress(), MissionProgress().record(before, after))
         val file = Memory()
         val personal = Personal(file)
-        personal.topUp("100")
+        personal.spinDaily()
         assertEquals(MissionProgress(), personal.state.missions)
         assertThrows(IllegalArgumentException::class.java) { personal.claimMission("first") }
     }

@@ -123,15 +123,15 @@ internal fun LanPokerPanel(model: TableModel, match: MatchView) {
         TextButton({ expanded = !expanded }) { Text("Холдем LAN · " + (v?.names?.size ?: 0) + "/8 " + if (expanded) "↑" else "↓") }
         if (!expanded) return@PanelBox
         if (v != null) {
-            Caption("СТЕК · " + v.buy)
+            Caption("СТЕК · " + v.buy.prettyChips())
             v.names.forEachIndexed { i, name ->
                 val s = t?.seats?.get(i)
                 Text((if (t?.pending?.firstOrNull() == i) "→ " else "") + name +
-                    (if (s == null) "" else " · " + s.stack + (if (s.folded) " · пас" else " · вклад " + s.total) + " " + cardsText(s.hole)))
+                    (if (s == null) "" else " · " + s.stack.prettyChips() + (if (s.folded) " · пас" else " · вклад " + s.total.prettyChips()) + " " + cardsText(s.hole)))
             }
         }
         if (t != null) {
-            Text("Банк " + t.seats.sumOf { it.total.bi() } + " · " + Poker.streets[t.visible], color = Gold)
+            Text("Банк " + t.seats.sumOf { it.total.bi() }.toString().prettyChips() + " · " + Poker.streets[t.visible], color = Gold)
             if (t.board.isNotEmpty()) Section(cardsText(t.board))
             Text(t.log, color = Muted)
         }
@@ -151,11 +151,11 @@ internal fun LanPokerPanel(model: TableModel, match: MatchView) {
                 if (i == v.seat) {
                     val seat = t.seats[i]
                     val owed = t.price.bi() - seat.street.bi()
-                    Primary(if (owed == zero) "Чек" else "Колл · " + owed.min(seat.stack.bi()),ready) { send(if (owed == zero) "check" else "call") }
+                    Primary(if (owed == zero) "Чек" else "Колл · " + owed.min(seat.stack.bi()).toString().prettyChips(),ready) { send(if (owed == zero) "check" else "call") }
                     val max = seat.stack.bi() + seat.street.bi()
                     if (Poker.mayRaise(t,i) && max > t.price.bi()) {
                         var raise by remember(t.price, t.visible) { mutableStateOf(t.minTarget().min(max).toString()) }
-                        Input(raise, { raise = it }, "Рейз до · максимум $max")
+                        Input(raise, { raise = it }, "Рейз до · максимум ${max.toString().prettyChips()}")
                         Primary("Повысить", ready) { send("raise", raise) }
                     }
                     TextButton({ send("fold") },enabled = ready) { Text("Пас") }

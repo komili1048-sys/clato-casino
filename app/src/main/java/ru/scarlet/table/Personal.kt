@@ -49,6 +49,7 @@ data class PersonalState(
     val statistics: PlayerStatistics = PlayerStatistics(),
     val rise: RiseProgress = RiseProgress(),
     val history: List<RoundRecord> = emptyList(),
+    val prize: DailyPrize? = null,
     val career: Career = Career(), val highlights: List<Outcome> = emptyList()
 )
 
@@ -65,7 +66,7 @@ private fun Wallet.recordsSince(before: Wallet, rise: Boolean): List<RoundRecord
 
 fun creditBorrow(state: PersonalState, amount: String, now: Long): PersonalState {
     val chips = requireNotNull(amount.chips()) { "Введите целую положительную сумму" }
-    requirePlay(chips <= MAX_CREDIT.toBigInteger(), "Лимит кредита — 250 000 фишек")
+    requirePlay(chips <= MAX_CREDIT.toBigInteger(), "Лимит кредита — 250K фишек")
     val slot = requireNotNull((0 until CREDIT_SLOTS).firstOrNull { candidate ->
         state.loans.none { it.slot == candidate }
     }) { "Все шесть слотов заняты" }
@@ -101,7 +102,9 @@ class Personal(private val file: SaveFile, private val games: Games = Games(), p
     @Synchronized
     fun restore(encoded: String, refresh: Boolean = false): PersonalState {
         requirePlay(!state.hasHeldRounds(), "Сначала завершите все активные раунды")
-        val source = decodeBackup(encoded)
+        val imported = decodeBackup(encoded)
+        val latest = listOfNotNull(state.prize, imported.prize).maxByOrNull { it.day }
+        val source = imported.copy(prize = latest)
         val today = date()
         val restored = if (refresh) source.copy(daily = source.daily.advance(today), career = source.career.current(today)) else source
         file.write(Json.encodeToString(PersonalState.serializer(), restored))
@@ -182,9 +185,12 @@ class Personal(private val file: SaveFile, private val games: Games = Games(), p
             (day to progress.copy(claimed = progress.claimed + id))))
     }
 
-    fun topUp(amount: String) = update { current ->
-        val chips = requireNotNull(amount.chips()) { "Введите целую положительную сумму" }
-        current.copy(wallet = current.wallet.copy(balance = (current.wallet.balance.bi() + chips).toString()))
+    fun spinDaily() = update { current ->
+        val today = date().toEpochDay()
+        requirePlay(current.prize == null || current.prize.day < today, "Сегодня колесо уже вращалось")
+        val prize = DailyPrize(today, dailyPrizes.random())
+        val balance = current.wallet.balance.bi() + prize.amount.toBigInteger()
+        current.copy(prize = prize, wallet = current.wallet.copy(balance = balance.toString()))
     }
 
     fun borrow(amount: String, now: Long) = update { creditBorrow(it, amount, now) }

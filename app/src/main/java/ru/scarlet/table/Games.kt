@@ -517,7 +517,7 @@ class Games(private val chance: Chance = RandomChance()) {
             }
             if (feature.freeSpins > 0) {
                 add("Scatter: $scatter · ${feature.multiplier}× от общей ставки")
-                add("Бесплатных вращений: ${feature.freeSpins} · выплата ${stake * bonusMultiplier.toBigInteger()}")
+                add("Бесплатных вращений: ${feature.freeSpins} · выплата ${(stake * bonusMultiplier.toBigInteger()).toString().prettyChips()}")
             }
         }.joinToString("\n")
         return finish(wallet, Game.SLOTS, total, detail, paid, grid, SLOT_EXTENDED_PICK, wonLines, bonusSpins = bonus)

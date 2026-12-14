@@ -1,6 +1,7 @@
 package ru.scarlet.table
 
 import android.os.Looper
+import androidx.activity.compose.setContent
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -43,7 +44,7 @@ class LayoutTest {
 
     private fun catalogItem(text: String): androidx.compose.ui.test.SemanticsNodeInteraction {
         val catalog = ui.onNodeWithTag(HOME_CATALOG_TAG)
-        if (text in listOf("Пополнить", "Кредиты", "LAN-турнир", "Статистика", "Достижения", "Подъём с нуля")) {
+        if (text in listOf("Колесо дня", "Кредиты", "LAN-турнир", "Статистика", "Достижения", "Подъём с нуля")) {
             catalog.performScrollToNode(hasText("Испытания"))
             if (ui.onAllNodesWithText("Меню ↓").fetchSemanticsNodes().isNotEmpty()) {
                 ui.onNodeWithText("Меню ↓").performClick()
@@ -58,7 +59,7 @@ class LayoutTest {
             for ((button, title, screenContent) in listOf(
                 Triple("Slots", "Slots", "Правила"),
                 Triple("Кредиты", "Кредиты", "Взять кредит"),
-                Triple("Пополнить", "Пополнение", "Сумма в фишках"),
+                Triple("Колесо дня", "Ежедневное колесо", "Бесплатное вращение"),
                 Triple("LAN-турнир", "LAN-турнир", "Ник игрока")
             )) {
                 catalogItem(button).performClick()
@@ -74,20 +75,19 @@ class LayoutTest {
         }
     }
 
-    @Test fun personalTopUpNeedsOnlyAmountAndCreditsShowSixSlots() {
-        val before = ui.runOnIdle {
-            ViewModelProvider(ui.activity)[TableModel::class.java].profile.wallet.balance.bi()
+    @Test fun freeWheelReplacesTopUpAndCreditsStayAvailable() {
+        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[TableModel::class.java] }
+        val before = ui.runOnIdle { model.profile.wallet.balance.bi() }
+        catalogItem("Колесо дня").performClick()
+        ui.onNodeWithText("Крутить бесплатно").performScrollTo().performClick()
+        ui.waitUntil(8000) { ui.runOnIdle { model.profile.prize != null } }
+        ui.runOnIdle {
+            val p = model.profile
+            assertEquals(before + p.prize!!.amount.toBigInteger(), p.wallet.balance.bi())
         }
-        catalogItem("Пополнить").performClick()
-        ui.onNodeWithText("Код пополнения").assertDoesNotExist()
-        ui.onNodeWithText("Сумма в фишках").performTextInput("250")
-        ui.onNodeWithText("Пополнить").performClick()
-        val expected = (before + "250".bi()).toString()
-        ui.waitUntil(8_000) {
-            ui.runOnIdle { ViewModelProvider(ui.activity)[TableModel::class.java].profile.wallet.balance == expected }
-        }
-        ui.onNodeWithText(expected.prettyChips()).assertIsDisplayed()
+        ui.onNodeWithText("Крутить бесплатно").assertDoesNotExist()
         ui.onNodeWithContentDescription("Назад").performClick()
+        ui.onNodeWithText("Пополнить").assertDoesNotExist()
         catalogItem("Кредиты").performClick()
         ui.onNodeWithText("Свободных слотов · 6 из 6").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("КРЕДИТ 6 · 15% В МИНУТУ").performScrollTo().assertIsDisplayed()
@@ -118,7 +118,7 @@ class LayoutTest {
         ui.waitUntil(8_000) { ui.runOnIdle { !model.savingPersonal } }
         ui.runOnIdle { assertEquals(balance, model.profile.wallet.balance) }
         ui.onNodeWithContentDescription("Назад").performClick()
-        ui.onNodeWithText("100 → 10 000").assertIsDisplayed()
+        ui.onNodeWithText("100 → 10K").assertIsDisplayed()
         ui.onNodeWithContentDescription("Назад").performClick()
         catalogItem("Статистика").performClick()
         ui.onNodeWithText("Итоги всех игр").assertIsDisplayed()
@@ -224,24 +224,24 @@ class LayoutTest {
             ui.onNodeWithText("Кредиты матча").performScrollTo().performClick()
             ui.onNodeWithText("БАЛАНС МАТЧА").assertIsDisplayed()
             ui.onNodeWithText("Свободных слотов · 6 из 6").performScrollTo().assertIsDisplayed()
-            ui.onNodeWithText("10 000").performScrollTo().performClick()
+            ui.onNodeWithText("10K").performScrollTo().performClick()
             ui.onNodeWithText("Получить фишки").performScrollTo().performClick()
             ui.waitUntil(8_000) {
                 ui.onAllNodesWithText("Свободных слотов · 5 из 6").fetchSemanticsNodes().isNotEmpty() &&
                     ui.onAllNodesWithText("Погасить всё").fetchSemanticsNodes().isNotEmpty()
             }
-            ui.onNodeWithText("11 000").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText("11K").performScrollTo().assertIsDisplayed()
             ui.onNodeWithText("Погасить всё").performScrollTo().performClick()
             ui.waitUntil(8_000) {
                 ui.onAllNodesWithText("Свободных слотов · 6 из 6").fetchSemanticsNodes().isNotEmpty()
             }
-            ui.onNodeWithText("1 000").performScrollTo().assertIsDisplayed()
+            ui.onNodeWithText("1K").performScrollTo().assertIsDisplayed()
             ui.onNodeWithContentDescription("Назад").performClick()
             ui.onNodeWithText("Slots").performScrollTo().performClick()
             ui.onNodeWithText("Крутить барабаны").assertIsDisplayed().performClick()
             ui.waitUntil(8_000) { ui.onAllNodesWithText("Линий с выплатой: 5 из 5").fetchSemanticsNodes().isNotEmpty() }
             ui.onNodeWithText("Крутить барабаны").performClick()
-            ui.waitUntil(8_000) { ui.onAllNodesWithText("1 280 фишек").fetchSemanticsNodes().isNotEmpty() }
+            ui.waitUntil(8_000) { ui.onAllNodesWithText("1,28K фишек").fetchSemanticsNodes().isNotEmpty() }
         }
     }
 
@@ -345,23 +345,23 @@ class LayoutTest {
         ui.onNodeWithText("Крутить барабаны").assertIsDisplayed()
     }
 
-    @Test fun personalRefillKeepsThePlayerAtTheTable() {
-        val model = ui.runOnIdle { ViewModelProvider(ui.activity)[TableModel::class.java] }
-        val balance = ui.runOnIdle { model.profile.wallet.balance }
-        val game = ui.runOnIdle { if (model.profile.wallet.round(Game.MINES) == null) Game.MINES else Game.HILO }
-        ui.runOnIdle { model.play(false, Move(game, amount = balance)) }
-        ui.waitUntil(8000) { ui.runOnIdle { !model.savingPersonal } }
-        val active = ui.runOnIdle {
-            assertEquals("0", model.profile.wallet.balance)
-            assertEquals(balance, model.profile.wallet.round(game)?.stake)
-            model.profile.wallet.rounds
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28], qualifiers = "w320dp-h640dp-mdpi")
+class EmptyWalletTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun noRefillAtEmptyTable() {
+        val wallet = Wallet("0", rounds = listOf(Round(Game.MINES, "1000")))
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                androidx.compose.foundation.layout.Column {
+                    GameScreen(Game.SLOTS, wallet, null, null, { 0L }) { error("No chips available") }
+                }
+            }
         }
-        catalogItem("Slots").performClick()
-        ui.onNodeWithText("Пополнить баланс").assertIsDisplayed().performClick()
-        ui.onNodeWithText("Сколько добавить").performTextReplacement("250")
-        ui.onNodeWithText("Пополнить").performClick()
-        ui.waitUntil(8000) { ui.runOnIdle { model.profile.wallet.balance == "250" } }
-        ui.onNodeWithText("Крутить барабаны").assertIsDisplayed()
-        ui.runOnIdle { assertEquals(active, model.profile.wallet.rounds) }
+        ui.onNodeWithText("Пополнить баланс").assertDoesNotExist()
+        ui.onNodeWithText("Крутить барабаны").assertIsDisplayed().assertIsNotEnabled()
     }
 }

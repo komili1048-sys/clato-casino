@@ -59,7 +59,7 @@ class UpdateTest {
         p.playRise(Move(Game.SLOTS, amount = "1"), 0)
         p.playRise(Move(Game.MINES, amount = "10"), 0)
         p.abandonRise()
-        p.topUp("100")
+        p.spinDaily()
         val rows = Personal(file).state.history
         assertEquals(50, rows.size)
         assertTrue(rows.first().rise)

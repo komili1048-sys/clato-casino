@@ -45,7 +45,7 @@ object Poker {
             when (i) { 1 -> put(seat, small); 2 -> put(seat, big); else -> seat }
         }
         return advance(PokerTable(seats, listOf(deck[9], deck[10], deck[11], deck[13], deck[15]),
-            big.toString(), pending = listOf(3, 0, 1, 2), log = "Блайнды $small / $big"))
+            big.toString(), pending = listOf(3, 0, 1, 2), log = "Блайнды ${small.toString().prettyChips()} / ${big.toString().prettyChips()}"))
     }
 
     private fun put(seat: PokerSeat, requested: BigInteger): PokerSeat {
@@ -89,7 +89,7 @@ object Poker {
             "call" -> {
                 requirePlay(owed > zero, "Ставка уже сравнена")
                 seats[index] = put(seat, owed)
-                "колл ${owed.min(seat.stack.bi())}"
+                "колл ${owed.min(seat.stack.bi()).toString().prettyChips()}"
             }
             "raise" -> {
                 requirePlay(mayRaise(table, index) && target > price && target <= maximum &&
@@ -97,7 +97,7 @@ object Poker {
                 seats[index] = put(seat, target - seat.street.bi())
                 raiseSize = raiseSize.max(target - price)
                 nextPrice = target
-                if (target == maximum) "олл-ин $target" else "рейз до $target"
+                if (target == maximum) "олл-ин ${target.toString().prettyChips()}" else "рейз до ${target.toString().prettyChips()}"
             }
             else -> throw IllegalArgumentException("Выберите действие в Poker")
         }
@@ -182,7 +182,7 @@ object Poker {
             }
             val label = if (contributors.size == 1 || contenders.isEmpty()) "Возврат"
                 else if (potNumber++ == 0) "Основной банк" else "Побочный банк ${potNumber - 1}"
-            messages += "$label $pot · ${winners.joinToString { names[it] }}"
+            messages += "$label ${pot.toString().prettyChips()} · ${winners.joinToString { names[it] }}"
         }
         if (ranks.isNotEmpty()) {
             messages += "Вскрытие: " + eligible.joinToString(" / ") { "${names[it]} ${cardsText(seats[it].hole)}" }

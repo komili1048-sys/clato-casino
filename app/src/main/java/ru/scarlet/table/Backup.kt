@@ -81,6 +81,7 @@ private fun checksum(value: String): String {
 
 private fun validateBackup(state: PersonalState) {
     requirePlay(!state.hasHeldRounds(), "Сначала завершите все активные раунды")
+    state.prize?.let { valid(it.amount in dailyPrizes && it.day in 0..LocalDate.MAX.toEpochDay()) }
     validateWallet(state.wallet)
     validateWallet(state.rise.wallet)
 

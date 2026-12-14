@@ -79,10 +79,10 @@ fun achievements(
         Achievement("hundred_rounds", "Завсегдатай", "Завершите 100 раундов", "◉", total.rounds >= 100),
         Achievement("five_games", "Любопытный игрок", "Завершите раунд в 5 разных играх", "◎", gamesPlayed >= 5),
         Achievement("all_games", "Весь каталог", "Завершите хотя бы один раунд в каждой игре", "♣", gamesPlayed == Game.entries.size),
-        Achievement("big_win", "Крупный выигрыш", "Получите 1 000 фишек чистой прибыли за раунд", "♠",
+        Achievement("big_win", "Крупный выигрыш", "Получите 1K фишек чистой прибыли за раунд", "♠",
             total.bestProfit.bi() >= 1_000.toBigInteger()),
         Achievement("rise_victory", "Покоритель подъёма", "Успешно завершите «Подъём»", "↗", riseVictories >= 1),
-        Achievement("rise_peak", "На высоте", "Достигните баланса 10 000 фишек в «Подъёме»", "▲",
+        Achievement("rise_peak", "На высоте", "Достигните баланса 10K фишек в «Подъёме»", "▲",
             peak >= 10_000.toBigInteger()),
         Achievement("three_missions", "Всё по плану", "Завершите 3 миссии", "✓", completedMissions >= 3)
     )

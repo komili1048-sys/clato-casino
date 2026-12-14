@@ -210,14 +210,21 @@ private fun TablePages(model: TableModel) {
                     "missions" -> "Испытания"
                     "credit" -> "Кредиты"
                     "lan-credit" -> "Кредиты матча"
-                    "top" -> "Пополнение"
+                    "daily-wheel" -> "Ежедневное колесо"
                     else -> "LAN-турнир"
                 },
                 home = activeRoute == "home",
                 onBack = ::back,
                 action = {
-                    if (activeRoute == "home") IconButton(onClick = { settings = true }) {
-                        Text("⚙", Modifier.semantics { contentDescription = "Настройки графики" }, color = Muted, fontSize = 24.sp)
+                    if (activeRoute == "home") Row {
+                        IconButton(onClick = { navigate("daily-wheel") }) {
+                            Text("◉", Modifier.semantics { contentDescription = "Открыть колесо дня" },
+                                color = if ((model.profile.prize?.day ?: -1) < java.time.LocalDate.now().toEpochDay()) Gold else Muted,
+                                fontSize = 25.sp)
+                        }
+                        IconButton(onClick = { settings = true }) {
+                            Text("⚙", Modifier.semantics { contentDescription = "Настройки графики" }, color = Muted, fontSize = 24.sp)
+                        }
                     } else if (activeRoute.startsWith("p:") && game != null) {
                         val favorite = game.name in model.favorites
                         IconButton(onClick = { model.toggleFavorite(game) }) {
@@ -279,9 +286,6 @@ private fun TablePages(model: TableModel) {
                                         seen = wallet.roundsPlayed
                                     }
                                     GameScreen(game, wallet, waitMessage,
-                                        refill = if (activeRoute.startsWith("p:")) {
-                                            { amount, done -> model.topUp(amount, done) }
-                                        } else null,
                                         reconnect = if (tournamentGame && model.disconnected) model::retryConnection else null,
                                         now =
                                         { if (tournamentGame) model.tournamentTime else System.currentTimeMillis() },
@@ -307,7 +311,7 @@ private fun TablePages(model: TableModel) {
                                         model.profile.daily.days.entries.sumOf { (day, progress) ->
                                             dailyMissions(day).count { it.progress(progress) == it.goal }
                                         })
-                                activeRoute == "top" -> TopUp(model)
+                                activeRoute == "daily-wheel" -> DailyWheel(model, audio)
                                 activeRoute == "credit" -> Credits(
                                     model.profile.wallet.balance, model.profile.loans, System::currentTimeMillis,
                                     waitMessage = "Сохраняем действие…".takeIf { model.savingPersonal },
@@ -430,20 +434,17 @@ private fun BalanceHero(balance: String, label: String = "ЛИЧНЫЙ БАЛА�
             Caption(label, Muted)
             Text(balance.prettyChips(), modifier = Modifier.reveal(balance, 4), color = Paper,
                 fontWeight = FontWeight.SemiBold, letterSpacing = (-0.6).sp,
-                fontSize = when { balance.length > 16 -> 17.sp; balance.length > 9 -> 23.sp; else -> 32.sp },
+                fontSize = 32.sp,
                 lineHeight = 36.sp)
             Text("виртуальные фишки", color = Muted, fontSize = 12.sp)
         }
     }
 }
 
-internal fun String.prettyChips(): String = if (startsWith('-')) "-" + drop(1).prettyChips()
-    else reversed().chunked(3).joinToString(" ").reversed()
-
 @Composable
 private fun Shortcuts(inRoom: Boolean, open: (String) -> Unit) {
     val shortcuts = listOf(
-        Triple("＋", "Пополнить", "top"),
+        Triple("◉", "Колесо дня", "daily-wheel"),
         Triple("◇", "Кредиты", "credit"),
         Triple("⌁", if (inRoom) "В комнату" else "LAN-турнир", "lan")
     )
@@ -621,21 +622,6 @@ private fun GameCardCopy(game: Game, modifier: Modifier) {
 }
 
 @Composable
-private fun TopUp(model: TableModel) {
-    var amount by rememberSaveable { mutableStateOf("") }
-    val focus = LocalFocusManager.current
-    val idle = !model.savingPersonal
-    BalanceHero(model.profile.wallet.balance)
-    PanelBox {
-        Input(amount, { amount = it }, "Сумма в фишках", enabled = idle)
-        Primary(if (idle) "Пополнить" else "Сохраняем…", idle && amount.chips() != null) {
-            focus.clearFocus()
-            model.topUp(amount) { amount = "" }
-        }
-    }
-}
-
-@Composable
 private fun Credits(
     balance: String,
     loans: List<Loan>,
@@ -714,9 +700,7 @@ private fun CreditSlot(
             estimate = withContext(Dispatchers.Default) {
                 val loan = stored.accrued(moment)
                 val due = loan.due().toString()
-                val display = if (due.length <= 24) due.prettyChips()
-                    else "≈ ${due.first()},${due.substring(1, 4)}×10^${due.length - 1}"
-                loan to display
+                loan to due.prettyChips()
             }
         }
     }
@@ -927,7 +911,7 @@ private fun MissionCard(model: TableModel, mission: Mission, progress: MissionPr
         Text(mission.description, color = Paper)
         LinearProgressIndicator(progress = { count.toFloat() / mission.goal }, modifier = Modifier.fillMaxWidth(),
             color = if (count == mission.goal) Green else Gold, trackColor = Line)
-        Text("$count / ${mission.goal} · Награда ${mission.reward} фишек", color = Gold)
+        Text("$count / ${mission.goal} · Награда ${mission.reward.toString().prettyChips()} фишек", color = Gold)
         when {
             claimed -> Text("✓ Награда получена", color = Green)
             count == mission.goal -> Primary("Забрать награду", !model.savingPersonal) { model.claimMission(mission.id) }
@@ -951,7 +935,7 @@ private fun PracticeScreen(model: TableModel, open: (Game) -> Unit) {
         shape = Tile,
         onDismissRequest = { confirm = false },
         title = { Text("Начать заново?") },
-        text = { Text("Учебные раунды закроются, баланс вернётся к 10 000.") },
+        text = { Text("Учебные раунды закроются, баланс вернётся к 10K.") },
         confirmButton = { TextButton({ model.resetPractice(); confirm = false }, enabled = !model.practicing) { Text("Сбросить") } },
         dismissButton = { TextButton({ confirm = false }) { Text("Отмена") } })
 }
@@ -961,8 +945,8 @@ private fun RiseScreen(model: TableModel, open: (Game) -> Unit) {
     val rise = model.profile.rise
     var abandon by remember { mutableStateOf(false) }
     PanelBox {
-        Section("100 → 10 000")
-        Text("Начните со 100 фишек и дойдите до 10 000. У попытки собственный баланс. Кредиты, пополнения и награды миссий доступны в обычной одиночной игре.", color = Paper)
+        Section("100 → 10K")
+        Text("Начните со 100 фишек и дойдите до 10K. У попытки собственный баланс. Кредиты, колесо дня и награды миссий доступны в обычной одиночной игре.", color = Paper)
         Text("Рекорд · ${rise.bestBalance.prettyChips()} фишек · Побед ${rise.victories} · Попыток ${rise.attempts}", color = Gold)
         Text(when (rise.status) {
             "active" -> "Попытка продолжается. Для завершения закройте все активные раунды."

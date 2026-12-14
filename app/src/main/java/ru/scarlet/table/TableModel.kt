@@ -270,8 +270,7 @@ class TableModel(application: Application) : AndroidViewModel(application) {
 
     fun claimMission(id: String) = transact { it.claimMission(id) }
 
-    fun topUp(amount: String, onSaved: () -> Unit = {}) =
-        transact(onSaved) { it.topUp(amount) }
+    fun spinDaily(onSaved: () -> Unit) = transact(onSaved) { it.spinDaily() }
 
     fun borrow(amount: String, onSaved: () -> Unit) =
         transact(onSaved) { it.borrow(amount, System.currentTimeMillis()) }
